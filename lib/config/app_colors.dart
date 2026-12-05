@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color brandBlue = Color(0xFF007E87);
-  static const Color brandBlueDark = Color(0xFF005F69);
-  static const Color brandBlueLight = Color(0xFFE1EFF0);
+  // Dark Tiffany teal sampled to match the user's reference image.
+  static const Color brandBlue = Color(0xFF00787A);
+  static const Color brandBlueDark = Color(0xFF00595B);
+  static const Color brandBlueLight = Color(0xFFE4F0EF);
   static const Color brandTeal = brandBlue;
   static const Color brandTealDark = brandBlueDark;
   static const Color brandTealLight = brandBlueLight;

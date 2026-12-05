@@ -81,30 +81,30 @@ class _DashboardScreenV2State extends State<DashboardScreenV2> {
                       physics: const BouncingScrollPhysics(
                         parent: AlwaysScrollableScrollPhysics(),
                       ),
-                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 76),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
                       children: [
                   _SectionRow(
                     title: 'Nzeru Savings Plans',
                     trailing: plans.isEmpty ? null : '${plans.length} tracked',
                     darkMode: darkMode,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 10),
                       plans.isEmpty
                       ? const _EmptyPlanShimmer()
                       : _TopPlansRail(plans: plans, darkMode: darkMode),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
                   _PerformanceCard(candles: candles, finance: finance),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
                   _SectionRow(title: 'Nzeru Quick Actions', darkMode: darkMode),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 10),
                   const _QuickActionsRow(),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
                   _SectionRow(
                     title: 'Recent Transactions',
                     trailing: DateFormat('dd MMM').format(DateTime.now()),
                     darkMode: darkMode,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 10),
                   _TransactionsPanel(
                     transactions: transactions.take(5).toList(),
                   ),
@@ -168,7 +168,7 @@ class _PhoneHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final initial = name.isEmpty ? 'U' : name[0].toUpperCase();
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 7, 14, 7),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -291,7 +291,7 @@ class _SectionRow extends StatelessWidget {
             Text(
               title,
               style: GoogleFonts.poppins(
-                      fontSize: 17,
+                      fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: darkMode ? Colors.white : const Color(0xFF111111),
               ),
@@ -355,7 +355,7 @@ class _TopSavingsPlanCard extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -384,8 +384,8 @@ class _TopSavingsPlanCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 SizedBox(
-                  width: 36,
-                  height: 36,
+                  width: 42,
+                  height: 42,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -403,7 +403,7 @@ class _TopSavingsPlanCard extends StatelessWidget {
                         child: Text(
                           '$percent%',
                           style: GoogleFonts.poppins(
-                        fontSize: 8,
+                          fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: darkMode
                                 ? const Color(0xFFF3F4F6)
@@ -416,49 +416,49 @@ class _TopSavingsPlanCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 7),
             Text(
               '${plan.progressPercent >= 1 ? 'Goal' : 'Target'}  ${CurrencyUtil.formatNoDecimal(plan.goalAmount)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
-                fontSize: 9,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: darkMode ? const Color(0xFFF3F4F6) : const Color(0xFF1A1A1A),
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 5),
             Text(
               rateLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
-                fontSize: 8,
+                fontSize: 11,
                 color: darkMode
                     ? const Color(0xFFD8E0EB)
                     : const Color(0xFF2E2E2E),
                 height: 1.15,
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
               child: LinearProgressIndicator(
                 value: plan.progressPercent,
-                minHeight: 6,
+                minHeight: 8,
                 backgroundColor: AppColors.primaryTiffanyLight,
                 color: percent >= 50
                     ? AppColors.loadingGreen
                     : AppColors.loadingRed,
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 4,
+                    vertical: 5,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.brandBlueLight,
@@ -467,16 +467,17 @@ class _TopSavingsPlanCard extends StatelessWidget {
                   child: Text(
                     plan.isEstimatedToFinishOnTime ? 'On track' : 'Behind',
                     style: GoogleFonts.poppins(
-                      fontSize: 8,
+                      fontSize: 10,
                       fontWeight: FontWeight.w600,
                       color: AppColors.brandBlue,
                     ),
                   ),
                 ),
+                const Spacer(),
                 Text(
                   progressLabel,
                   style: GoogleFonts.poppins(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: statusColor,
                   ),
@@ -489,7 +490,7 @@ class _TopSavingsPlanCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
-                fontSize: 10,
+                fontSize: 11,
                 color: darkMode
                     ? const Color(0xFFD8E0EB)
                     : const Color(0xFF3A3A3A),
@@ -539,8 +540,11 @@ class _TopPlansRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cardWidth = (MediaQuery.sizeOf(context).width - 64)
+        .clamp(250.0, 310.0)
+        .toDouble();
     return SizedBox(
-      height: 142,
+      height: 204,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -548,7 +552,7 @@ class _TopPlansRail extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           return SizedBox(
-            width: 136,
+            width: cardWidth,
             child: _TopSavingsPlanCard(plan: plans[index], darkMode: darkMode),
           );
         },
@@ -566,14 +570,14 @@ class _PerformanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF8B0000), Color(0xFF6D0000)],
+          colors: [AppColors.primaryTiffany, AppColors.primaryTiffanyDark],
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.10),
         ),
@@ -598,7 +602,7 @@ class _PerformanceCard extends StatelessWidget {
                     Text(
                       'Nzeru Performance',
                       style: GoogleFonts.poppins(
-                        fontSize: 13,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
@@ -606,7 +610,7 @@ class _PerformanceCard extends StatelessWidget {
                     Text(
                       'Savings Analytics',
                       style: GoogleFonts.poppins(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: Colors.white.withValues(alpha: 0.74),
                       ),
                     ),
@@ -629,7 +633,7 @@ class _PerformanceCard extends StatelessWidget {
                     Text(
                       'TOTAL SAVED',
                       style: GoogleFonts.poppins(
-                        fontSize: 8,
+                      fontSize: 9,
                         color: Colors.white.withValues(alpha: 0.68),
                       ),
                     ),
@@ -638,7 +642,7 @@ class _PerformanceCard extends StatelessWidget {
                         finance.totalSaved,
                       ),
                       style: GoogleFonts.poppins(
-                        fontSize: 11,
+                      fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
@@ -648,16 +652,16 @@ class _PerformanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           CandlestickChart(
             candles: candles,
             title: '',
             subtitle: '',
             darkMode: false,
-            height: 50,
+            height: 86,
             borderRadius: BorderRadius.circular(18),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -666,14 +670,14 @@ class _PerformanceCard extends StatelessWidget {
                   value: CurrencyUtil.formatCompact(finance.totalDeposits),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _MetricPill(
                   label: 'Withdrawals',
                   value: CurrencyUtil.formatCompact(finance.totalWithdrawals),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _MetricPill(
                   label: 'Interest',
@@ -697,7 +701,7 @@ class _MetricPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(14),
@@ -708,7 +712,7 @@ class _MetricPill extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.poppins(
-              fontSize: 9,
+              fontSize: 10,
               color: Colors.white.withValues(alpha: 0.7),
             ),
           ),
@@ -716,7 +720,7 @@ class _MetricPill extends StatelessWidget {
           Text(
             value,
             style: GoogleFonts.poppins(
-              fontSize: 8,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
@@ -758,18 +762,18 @@ class _QuickActionsRow extends StatelessWidget {
             child: GestureDetector(
               onTap: () => Navigator.pushNamed(context, items[i].route),
                 child: Container(
-                height: 46,
+                height: 62,
                 decoration: BoxDecoration(
                   color: AppColors.brandBlueLight,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.brandBlue.withAlpha(55)),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 22,
-                      height: 22,
+                      width: 26,
+                      height: 26,
                       decoration: BoxDecoration(
                         color: AppColors.brandBlueDark,
                         borderRadius: BorderRadius.circular(12),
@@ -784,7 +788,7 @@ class _QuickActionsRow extends StatelessWidget {
                     Text(
                       items[i].label,
                       style: GoogleFonts.poppins(
-                        fontSize: 8,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: AppColors.brandBlueDark,
                       ),
@@ -875,7 +879,7 @@ class _TransactionRow extends StatelessWidget {
                 Text(
                   txn.typeLabel,
                   style: GoogleFonts.poppins(
-                    fontSize: 17,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF171412),
                   ),
@@ -883,7 +887,7 @@ class _TransactionRow extends StatelessWidget {
                 Text(
                   DateFormat('dd MMM yyyy, HH:mm').format(txn.date),
                   style: GoogleFonts.poppins(
-                    fontSize: 10,
+              fontSize: 11,
                     color: const Color(0xFF55504A),
                   ),
                 ),
@@ -893,7 +897,7 @@ class _TransactionRow extends StatelessWidget {
           Text(
             '${txn.isCredit ? '+' : '-'}${CurrencyUtil.formatNoDecimal(txn.amount)}',
             style: GoogleFonts.poppins(
-              fontSize: 18,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: color,
             ),
