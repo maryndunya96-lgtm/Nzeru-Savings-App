@@ -6,7 +6,12 @@ if [ ! -d "/opt/buildhome/flutter" ]; then
 fi
 flutter config --enable-web
 flutter pub get
-flutter build web --release --dart-define=API_BASE_URL="${API_BASE_URL:-https://nzeru-digital-savings-production-27a02bec.up.railway.app/api}"
+if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then
+  sed -i "s|__GOOGLE_CLIENT_ID__|${GOOGLE_CLIENT_ID}|g" web/index.html
+fi
+flutter build web --release \
+  --dart-define=API_BASE_URL="${API_BASE_URL:-https://nzeru-savings-app-production.up.railway.app/api}" \
+  --dart-define=GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}"
 """
 publish = "build/web"
 

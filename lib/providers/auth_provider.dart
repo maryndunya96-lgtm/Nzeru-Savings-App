@@ -94,6 +94,25 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<bool> loginWithGoogle(String idToken) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _api.loginWithGoogle(idToken: idToken);
+      await _fetchCurrentUser();
+      _isAuthenticated = _user != null;
+      _isLoading = false;
+      notifyListeners();
+      return _isAuthenticated;
+    } catch (e) {
+      _isLoading = false;
+      _error = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<bool> register(
     String name,
     String email,

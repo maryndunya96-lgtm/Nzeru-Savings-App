@@ -7,6 +7,7 @@ import '../../config/app_colors.dart';
 import '../../config/app_routes.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/google_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -187,6 +188,42 @@ class _LoginScreenState extends State<LoginScreen> {
                                 } else {
                                   messenger.showSnackBar(
                                     SnackBar(content: Text(auth.error ?? 'Login failed')),
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                const Expanded(child: Divider()),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  child: Text(
+                                    'OR',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11,
+                                      color: AppColors.textMuted,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(child: Divider()),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            GoogleSignInButton(
+                              onIdToken: (idToken) async {
+                                final navigator = Navigator.of(context);
+                                final messenger = ScaffoldMessenger.of(context);
+                                final success = await auth.loginWithGoogle(idToken);
+                                if (!mounted) return;
+                                if (success) {
+                                  navigator.pushReplacementNamed(AppRoutes.mainShell);
+                                } else {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(auth.error ?? 'Google sign-in failed'),
+                                    ),
                                   );
                                 }
                               },

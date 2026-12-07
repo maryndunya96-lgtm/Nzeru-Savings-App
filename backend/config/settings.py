@@ -186,6 +186,7 @@ if not AI_API_BASE_URL and CLOUDFLARE_ACCOUNT_ID:
 AI_MODEL = os.environ.get(
     'AI_MODEL', '@cf/meta/llama-3.2-3b-instruct'
 ).strip()
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
 ECONOMIC_DATASET_PATH = os.environ.get(
     'ECONOMIC_DATASET_PATH',
     str(BASE_DIR / 'api' / 'data' / 'malawi_economic_indicators.json'),

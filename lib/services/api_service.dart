@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Tokens are persisted to SharedPreferences so sessions survive app restarts.
 class ApiService {
   static const String _defaultBaseUrl =
-      'https://nzeru-digital-savings-production-27a02bec.up.railway.app/api';
+      'https://nzeru-savings-app-production.up.railway.app/api';
   static const String _envBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: _defaultBaseUrl,
@@ -238,6 +238,25 @@ class ApiService {
     } catch (e) {
       rethrow;
     }
+  }
+
+  Future<Map<String, dynamic>> loginWithGoogle({
+    required String idToken,
+  }) async {
+    final response = await _post(
+      '/auth/google/',
+      body: {'id_token': idToken},
+      requiresAuth: false,
+    );
+    final data = _handleResponse(response);
+    _accessToken = (data['access'] as String?)?.trim();
+    _refreshToken = (data['refresh'] as String?)?.trim();
+    if (_accessToken?.isNotEmpty != true || _refreshToken?.isNotEmpty != true) {
+      await logout();
+      throw Exception('Google sign-in response did not include app tokens.');
+    }
+    await _saveTokens();
+    return data;
   }
 
   Future<bool> refreshToken() async {

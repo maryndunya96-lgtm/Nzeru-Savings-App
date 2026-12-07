@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+from datetime import timedelta
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -11,6 +12,7 @@ from rest_framework.decorators import action, api_view, permission_classes, thro
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import SimpleRateThrottle
+from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth.models import User
 from django.db import transaction as db_transaction
 from django.db.models import Q, Sum
@@ -384,6 +386,89 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def google_sign_in(request):
+    """Verify a Google ID token and issue the app's normal JWT session."""
+    id_token = request.data.get('id_token')
+    client_id = getattr(settings, 'GOOGLE_CLIENT_ID', '')
+    if not client_id:
+        return Response(
+            {'detail': 'Google sign-in is not configured on the server.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    if not isinstance(id_token, str) or not id_token.strip() or len(id_token) > 8192:
+        return Response(
+            {'detail': 'A valid Google ID token is required.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        from google.auth.transport.requests import Request as GoogleRequest
+        from google.oauth2 import id_token as google_id_token
+
+        claims = google_id_token.verify_oauth2_token(
+            id_token.strip(), GoogleRequest(), audience=client_id
+        )
+    except Exception:
+        logger.info('Google sign-in rejected an invalid ID token.')
+        return Response(
+            {'detail': 'Google could not verify this sign-in. Please try again.'},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    email = (claims.get('email') or '').strip().lower()
+    if not email or claims.get('email_verified') is not True:
+        return Response(
+            {'detail': 'Use a Google account with a verified email address.'},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    with db_transaction.atomic():
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None:
+            username = email
+            if User.objects.filter(username=username).exists():
+                username = f"google_{claims.get('sub', '')[:24]}"
+            user = User(
+                username=username,
+                email=email,
+                first_name=(claims.get('given_name') or '')[:150],
+                last_name=(claims.get('family_name') or '')[:150],
+            )
+            user.set_unusable_password()
+            user.save()
+            profile = UserProfile.objects.create(user=user)
+            now = timezone.now()
+            trial_plan = SavingsPlan.objects.create(
+                user=user,
+                title='Trial Savings Plan',
+                amount_per_period='2500.00',
+                frequency='WEEKLY',
+                duration_months=3,
+                start_date=now,
+                end_date=now + timedelta(days=90),
+                penalty_policy='MONETARY',
+                goal_amount='30000.00',
+                is_trial=True,
+            )
+            profile.default_savings_plan = trial_plan
+            profile.save(update_fields=['default_savings_plan'])
+        elif not user.is_active:
+            return Response(
+                {'detail': 'This account is disabled. Contact support.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        else:
+            UserProfile.objects.get_or_create(user=user)
+
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'refresh': str(refresh),
+            'access': str(refresh.access_token),
+        })
 
 
 @api_view(['GET'])
