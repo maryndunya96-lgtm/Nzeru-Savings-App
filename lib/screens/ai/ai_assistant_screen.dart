@@ -238,7 +238,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         ),
                       ),
                       child: Text(
-                        message.text,
+                        message.text.replaceAll(
+                          RegExp(r'(?m)^[ \t]*\*[ \t]+'),
+                          '• ',
+                        ),
                         style: GoogleFonts.poppins(
                           color: isUser ? Colors.white : AppColors.textPrimary,
                           fontSize: 13,

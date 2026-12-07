@@ -315,15 +315,6 @@ class _SavingsPlanComposerState extends State<SavingsPlanComposer> {
                   ),
                 ),
                 _PolicyChip(
-                  label: 'Phone Lock',
-                  description: 'Restrict app access after grace period',
-                  selected: _penaltyPolicy == PenaltyPolicy.appRestriction,
-                  color: const Color(0xFF4C6A78),
-                  onTap: () => setState(
-                    () => _penaltyPolicy = PenaltyPolicy.appRestriction,
-                  ),
-                ),
-                _PolicyChip(
                   label: 'Goal Lock',
                   description: 'Block withdrawal until target is reached',
                   selected: _goalLockEnabled,

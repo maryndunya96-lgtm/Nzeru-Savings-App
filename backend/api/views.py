@@ -41,6 +41,17 @@ FINANCIAL_KEYWORDS = re.compile(
     re.IGNORECASE,
 )
 
+ACCOUNT_QUERY_KEYWORDS = re.compile(
+    r'\bhow much (?:money )?(?:do )?i have\b|'
+    r'\bhow much have i (?:got|saved|deposited)\b|'
+    r'\b(?:audit|review|check|show|summari[sz]e)\b.{0,40}\b'
+    r'(?:my|account|balance|savings|activity|activities|transaction|transactions)\b|'
+    r'\bmy\b.{0,30}\b(?:account|balance|money|savings|saved|activity|activities|'
+    r'transaction|transactions|deposit|withdrawal|plan)\b|'
+    r'\b(?:recent )?(?:account )?(?:activity|activities|transactions)\b',
+    re.IGNORECASE,
+)
+
 ECONOMIC_KEYWORDS = re.compile(
     r'\b(econom(?:y|ic|ics)|inflation|price(?:s)?|cost of living|'
     r'exchange rate|currency|devalu(?:e|ation)|gdp|growth|interest rate|'
@@ -90,11 +101,22 @@ def assistant_chat(request):
         safe_history.append({'role': role, 'content': content[:2000]})
 
     api_key = settings.AI_API_KEY
-    conversation_text = ' '.join(
-        [message] + [item['content'] for item in safe_history[-4:]]
+    user_context_text = ' '.join(
+        [message] + [
+            item['content'] for item in safe_history if item['role'] == 'user'
+        ][-4:]
     )
-    financial_context = _assistant_financial_context(request.user) if FINANCIAL_KEYWORDS.search(conversation_text) else None
-    economic_context = _assistant_economic_context() if ECONOMIC_KEYWORDS.search(conversation_text) else None
+    needs_account_context = (
+        FINANCIAL_KEYWORDS.search(user_context_text)
+        or ACCOUNT_QUERY_KEYWORDS.search(user_context_text)
+    )
+    financial_context = (
+        _assistant_financial_context(request.user) if needs_account_context else None
+    )
+    economic_context = (
+        _assistant_economic_context()
+        if ECONOMIC_KEYWORDS.search(user_context_text) else None
+    )
 
     if not api_key:
         return Response(
@@ -209,10 +231,19 @@ def _assistant_fallback_reply(
     economic_context=None,
 ):
     text = (message or '').lower()
-    if financial_context is None and FINANCIAL_KEYWORDS.search(' '.join([message] + [item.get('content', '') for item in (safe_history or [])[-4:]])):
+    user_context_text = ' '.join(
+        [message] + [
+            item.get('content', '') for item in (safe_history or [])
+            if item.get('role') == 'user'
+        ][-4:]
+    )
+    if financial_context is None and (
+        FINANCIAL_KEYWORDS.search(user_context_text)
+        or ACCOUNT_QUERY_KEYWORDS.search(user_context_text)
+    ):
         financial_context = _assistant_financial_context(user)
     if economic_context is None and ECONOMIC_KEYWORDS.search(
-        ' '.join([message] + [item.get('content', '') for item in (safe_history or [])[-4:]])
+        user_context_text
     ):
         economic_context = _assistant_economic_context()
 
@@ -240,6 +271,22 @@ def _assistant_fallback_reply(
         active_plan_count = financial_context.get('active_plan_count', 0)
         active_loan = financial_context.get('has_pending_or_active_loan', False)
         maximum_loan = Decimal(str(financial_context.get('maximum_loan_by_current_rule', 0)))
+
+        if ACCOUNT_QUERY_KEYWORDS.search(text):
+            recent = financial_context.get('recent_transactions', [])
+            recent_summary = ', '.join(
+                f"{item['type'].lower()} of {currency} {Decimal(str(item['amount'])):,.2f}"
+                for item in recent[:3]
+            )
+            activity = (
+                f' Your latest recorded activity includes {recent_summary}.'
+                if recent_summary else ' There are no recent completed transactions to show.'
+            )
+            return (
+                f"Your Nzeru account balance is {currency} {savings_balance:,.2f}, "
+                f"with {currency} {tracked_savings:,.2f} tracked in {active_plan_count} "
+                f"active savings plan(s).{activity}"
+            )
 
         if any(term in text for term in ['savings', 'save', 'balance']):
             if tracked_savings > 0:
