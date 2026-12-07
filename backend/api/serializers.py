@@ -1,10 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
-from django.utils import timezone
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.exceptions import AuthenticationFailed
-from datetime import timedelta
 from .models import (
     UserProfile, SavingsPlan, Transaction, Loan,
     LoanPayment, Penalty, InterestDistribution, Notification,
@@ -60,22 +58,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             first_name=validated_data.get('first_name', ''),
             last_name=validated_data.get('last_name', ''),
         )
-        profile = UserProfile.objects.create(user=user, phone=phone)
-        start = timezone.now()
-        trial_plan = SavingsPlan.objects.create(
-            user=user,
-            title='Trial Savings Plan',
-            amount_per_period='2500.00',
-            frequency='WEEKLY',
-            duration_months=3,
-            start_date=start,
-            end_date=start + timedelta(days=90),
-            penalty_policy='MONETARY',
-            goal_amount='30000.00',
-            is_trial=True,
-        )
-        profile.default_savings_plan = trial_plan
-        profile.save(update_fields=['default_savings_plan'])
+        UserProfile.objects.create(user=user, phone=phone)
         return user
 
 

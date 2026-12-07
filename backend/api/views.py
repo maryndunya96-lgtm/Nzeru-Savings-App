@@ -1,7 +1,6 @@
 import json
 import logging
 import re
-from datetime import timedelta
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -440,22 +439,7 @@ def google_sign_in(request):
             )
             user.set_unusable_password()
             user.save()
-            profile = UserProfile.objects.create(user=user)
-            now = timezone.now()
-            trial_plan = SavingsPlan.objects.create(
-                user=user,
-                title='Trial Savings Plan',
-                amount_per_period='2500.00',
-                frequency='WEEKLY',
-                duration_months=3,
-                start_date=now,
-                end_date=now + timedelta(days=90),
-                penalty_policy='MONETARY',
-                goal_amount='30000.00',
-                is_trial=True,
-            )
-            profile.default_savings_plan = trial_plan
-            profile.save(update_fields=['default_savings_plan'])
+            UserProfile.objects.create(user=user)
         elif not user.is_active:
             return Response(
                 {'detail': 'This account is disabled. Contact support.'},
